@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بصمة إتقان - المراجعة النهائية (Units 1-6)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal (Arabic) & Nunito (English) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Tajawal', 'sans-serif'],
+                        english: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        softPurple: '#8B5CF6',
+                        lightPurple: '#EDE9FE',
+                        softPink: '#F472B6',
+                        lightPink: '#FCE7F3',
+                        skyBlue: '#38BDF8',
+                        lightBlue: '#E0F2FE',
+                        goldStar: '#FBBF24',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #fce7f3 50%, #e0f2fe 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .en-text {
+            font-family: 'Nunito', sans-serif;
+            direction: ltr;
+            text-align: left;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px -10px rgba(139, 92, 246, 0.15);
+        }
+        .stage-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .stage-card.unlocked:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 35px -10px rgba(139, 92, 246, 0.3);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #8B5CF6;
+            background-color: #F5F3FF;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* Custom Scrollbar for Modal */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb { background: #c4b5fd; border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Top Navigation & Progress Bar -->
+    <header id="top-bar" class="hidden sticky top-0 z-40 glass-card border-b border-purple-100 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Student Info & Progress -->
+            <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-softPurple to-softPink text-white flex items-center justify-center font-bold shadow-md shrink-0">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="hidden sm:block text-sm font-extrabold text-purple-900 shrink-0">بصمة إتقان</div>
+                <div class="flex-1 max-w-xs">
+                    <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                        <span id="nav-student-name">البطلة</span>
+                        <span id="nav-progress-text">0 / 6 مراحل</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-purple-100 rounded-full overflow-hidden">
+                        <div id="nav-progress-bar" class="h-full bg-gradient-to-l from-softPurple via-softPink to-skyBlue rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats (Points & Stars) + Writing Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-full text-sm font-bold text-purple-700" title="مجموع النقاط">
+                    <i class="fa-solid fa-gem text-softPurple"></i>
+                    <span id="nav-points">0</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-sm font-bold text-amber-700" title="النجوم">
+                    <i class="fa-solid fa-star text-goldStar"></i>
+                    <span id="nav-stars">0</span>
+                </div>
+                <button onclick="openWritingModal()" class="flex items-center gap-1.5 bg-gradient-to-r from-skyBlue to-blue-500 hover:from-blue-500 hover:to-skyBlue text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-md transition-all cursor-pointer">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span class="hidden sm:inline">تحدي التعابير (Writing)</span>
+                    <span class="sm:hidden">التعابير</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 max-w-5xl w-full mx-auto">
+
+        <!-- 1. WELCOME SCREEN -->
+        <section id="welcome-screen" class="w-full max-w-lg text-center animate-pop">
+            <div class="glass-card rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+                <!-- Decorative blobs -->
+                <div class="absolute -top-12 -right-12 w-32 h-32 bg-pink-200 rounded-full opacity-50 blur-xl"></div>
+                <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-purple-200 rounded-full opacity-50 blur-xl"></div>
+
+                <div class="relative z-10">
+                    <div class="w-24 h-24 mx-auto mb-5 rounded-3xl bg-gradient-to-br from-softPurple via-softPink to-skyBlue p-1 shadow-xl animate-float">
+                        <div class="w-full h-full bg-white rounded-[20px] flex items-center justify-center text-4xl text-softPurple">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-sky-600 mb-2">
+                        بصمة إتقان
+                    </h1>
+                    <p class="text-slate-600 font-medium mb-6 text-base sm:text-lg">
+                        المراجعة النهائية التفاعلية الشاملة (Units 1-6)
+                    </p>
+
+                    <div class="flex flex-wrap justify-center gap-2 mb-7 text-xs font-bold">
+                        <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full"><i class="fa-solid fa-map-location-dot ml-1"></i>6 مراحل شيقة</span>
+                        <span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-full"><i class="fa-solid fa-star ml-1"></i>نقاط ونجوم</span>
+                        <span class="bg-sky-100 text-sky-700 px-3 py-1 rounded-full"><i class="fa-solid fa-check-double ml-1"></i>تصحيح فوري</span>
+                    </div>
+
+                    <div class="mb-6 text-right">
+                        <label for="student-name-input" class="block text-sm font-bold text-slate-700 mb-2">اسمكِ الجميل (اختياري):</label>
+                        <input type="text" id="student-name-input" placeholder="مثال: سارة، نورة، ريم..." 
+                            class="w-full px-4 py-3.5 rounded-2xl border-2 border-purple-100 focus:border-softPurple focus:ring-4 focus:ring-purple-100 outline-none transition-all text-slate-800 font-bold text-center bg-white/80">
+                    </div>
+
+                    <button onclick="startAdventure()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-softPurple via-pink-500 to-skyBlue text-white font-extrabold text-lg shadow-lg shadow-purple-200 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <span>ابدئي بصمة إتقان الآن</span>
+                        <i class="fa-solid fa-rocket"></i>
+                    </button>
+
+                    <button onclick="openWritingModal()" class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-sky-600 hover:text-sky-700 transition-colors cursor-pointer">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>تحدي التعابير التفاعلي (Writing)</span>
+                    </button>
+
+                    <div class="mt-6 pt-4 border-t border-purple-100 text-xs font-bold text-slate-500">
+                        معلمة المادة: <span class="text-purple-700">حنان المطرفي</span> — ثانوية صفية بنت حيي 🌷
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. STAGE MAP SCREEN -->
+        <section id="map-screen" class="hidden w-full animate-pop">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-purple-900 mb-2">خريطة بصمة إتقان</h2>
+                <p class="text-slate-600 font-medium">أكملي كل مرحلة بنجاح لتفتحي المرحلة التالية وتجمعي النجوم!</p>
+            </div>
+
+            <div id="stages-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- 3. QUIZ STAGE SCREEN -->
+        <section id="quiz-screen" class="hidden w-full max-w-2xl animate-pop">
+            <!-- Quiz Header -->
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="showMap()" class="flex items-center gap-2 bg-white/80 hover:bg-white text-slate-700 font-bold px-4 py-2 rounded-xl shadow-sm border border-slate-200 transition-all text-sm cursor-pointer">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>العودة للخريطة</span>
+                </button>
+                <div class="text-center">
+                    <span id="quiz-stage-title" class="text-sm sm:text-base font-extrabold text-purple-800 block">Unit 1</span>
+                    <span id="quiz-q-counter" class="text-xs font-bold text-slate-500">سؤال 1 من 9</span>
+                </div>
+                <div id="quiz-type-badge" class="bg-purple-100 text-purple-700 px-3 py-1.5 rounded-xl text-xs font-extrabold">
+                    Grammar
+                </div>
+            </div>
+
+            <!-- Question Progress Bar -->
+            <div class="w-full h-2 bg-white/70 rounded-full overflow-hidden mb-5 shadow-inner">
+                <div id="quiz-progress-bar" class="h-full bg-gradient-to-l from-softPurple to-softPink rounded-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="mb-6">
+                    <span id="q-category-label" class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-700 mb-3 en-text">
+                        Grammar Challenge
+                    </span>
+                    <h3 id="q-text" class="en-text text-xl sm:text-2xl font-extrabold text-slate-800 leading-relaxed">
+                        They ______ football every week.
+                    </h3>
+                </div>
+
+                <!-- Options Container -->
+                <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-6">
+                    <!-- Buttons injected by JS -->
+                </div>
+
+                <!-- Instant Feedback Area -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 mb-4 transition-all">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="text-2xl mt-0.5"></div>
+                        <div class="flex-1">
+                            <h4 id="feedback-title" class="font-extrabold text-base mb-1"></h4>
+                            <p id="feedback-message" class="text-sm font-medium"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                    <button id="retry-btn" onclick="retryQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-sm transition-all flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>حاولي مرة أخرى</span>
+                    </button>
+                    <button id="next-q-btn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-gradient-to-r from-softPurple to-pink-500 hover:opacity-95 text-white font-bold text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                        <span id="next-q-text">السؤال التالي</span>
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. STAGE COMPLETE MODAL / OVERLAY -->
+        <div id="stage-complete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+            <div class="glass-card rounded-3xl p-8 max-w-md w-full text-center animate-pop border-2 border-purple-200">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-tr from-goldStar to-amber-300 flex items-center justify-center text-white text-4xl shadow-lg">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-purple-900 mb-1">أحسنتِ يا بطلة!</h2>
+                <p id="sc-stage-name" class="text-slate-600 font-bold mb-5">أتممتِ المرحلة الأولى بنجاح</p>
+                
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="bg-purple-50 rounded-2xl p-3 border border-purple-100">
+                        <span class="block text-xs font-bold text-purple-600 mb-1">نتيجة المرحلة</span>
+                        <span id="sc-score" class="text-xl font-extrabold text-purple-900">9 / 9</span>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-3 border border-amber-100">
+                        <span class="block text-xs font-bold text-amber-600 mb-1">النجوم المكتسبة</span>
+                        <span id="sc-stars" class="text-xl font-extrabold text-amber-600"><i class="fa-solid fa-star"></i> +3</span>
+                    </div>
+                </div>
+
+                <p id="sc-unlock-msg" class="text-sm font-bold text-emerald-600 bg-emerald-50 py-2 px-4 rounded-xl mb-6">
+                    <i class="fa-solid fa-lock-open ml-1"></i>تم فتح المرحلة التالية تلقائياً!
+                </p>
+
+                <button onclick="closeStageCompleteModal()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-softPurple to-softPink text-white font-extrabold shadow-lg hover:opacity-95 transition-all cursor-pointer">
+                    متابعة بصمة إتقان
+                </button>
+            </div>
+        </div>
+
+        <!-- 5. FINAL COMPLETION SCREEN -->
+        <section id="completion-screen" class="hidden w-full max-w-xl text-center animate-pop">
+            <div class="glass-card rounded-3xl p-8 sm:p-10 relative overflow-hidden border-2 border-amber-200">
+                <div class="w-28 h-28 mx-auto mb-5 rounded-full bg-gradient-to-tr from-goldStar via-amber-400 to-yellow-300 flex items-center justify-center text-white text-5xl shadow-xl animate-float">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-amber-500 mb-2">
+                    ألف مبروك!
+                </h2>
+                <p class="text-xs sm:text-sm font-extrabold text-purple-700 mb-2">شهادة إتمام «بصمة إتقان»</p>
+                <p class="text-lg font-bold text-slate-700 mb-6">
+                    لقد أنهيتِ جميع مراحل المراجعة النهائية يا <span id="final-student-name" class="text-softPurple">بطلة</span>
+                </p>
+
+                <!-- Badge Box -->
+                <div class="inline-block bg-gradient-to-r from-purple-600 to-pink-500 text-white px-6 py-2 rounded-full font-extrabold text-base shadow-md mb-6">
+                    <i class="fa-solid fa-medal ml-1.5 text-goldStar"></i>
+                    وسام التميز: <span id="final-badge">ممتاز</span>
+                </div>
+
+                <!-- Summary Grid -->
+                <div class="grid grid-cols-3 gap-3 mb-8">
+                    <div class="bg-purple-50 rounded-2xl p-4 border border-purple-100">
+                        <i class="fa-solid fa-circle-check text-2xl text-emerald-500 mb-1"></i>
+                        <span class="block text-xs font-bold text-slate-500">الدرجة النهائية</span>
+                        <span id="final-score" class="text-lg sm:text-xl font-extrabold text-purple-900">54/54</span>
+                    </div>
+                    <div class="bg-pink-50 rounded-2xl p-4 border border-pink-100">
+                        <i class="fa-solid fa-gem text-2xl text-softPurple mb-1"></i>
+                        <span class="block text-xs font-bold text-slate-500">مجموع النقاط</span>
+                        <span id="final-points" class="text-lg sm:text-xl font-extrabold text-pink-700">540</span>
+                    </div>
+                    <div class="bg-amber-50 rounded-2xl p-4 border border-amber-100">
+                        <i class="fa-solid fa-star text-2xl text-goldStar mb-1"></i>
+                        <span class="block text-xs font-bold text-slate-500">النجوم</span>
+                        <span id="final-stars" class="text-lg sm:text-xl font-extrabold text-amber-600">18</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button onclick="restartAdventure()" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-softPurple to-skyBlue text-white font-extrabold shadow-lg hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>إعادة المحاولة</span>
+                    </button>
+                    <button onclick="openWritingModal()" class="flex-1 py-3.5 px-6 rounded-2xl bg-white border-2 border-sky-200 text-sky-700 font-extrabold hover:bg-sky-50 transition-all cursor-pointer flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>تحدي التعابير</span>
+                    </button>
+                </div>
+
+                <div class="mt-6 pt-4 border-t border-purple-100 text-sm font-bold text-slate-500">
+                    معلمة المادة: <span class="text-purple-700">حنان المطرفي</span> — ثانوية صفية بنت حيي 🌷
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- INTERACTIVE WRITING MODAL (التعابير) -->
+    <div id="writing-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="glass-card rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop border border-sky-200">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-5 sm:px-6 py-4 bg-gradient-to-r from-sky-500 via-purple-500 to-pink-500 text-white shrink-0">
+                <div class="flex items-center gap-2.5 font-extrabold text-base sm:text-lg">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                    <span>تحدي التعابير التفاعلي (Writing)</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="writing-score-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs sm:text-sm font-extrabold">
+                        0 / 16
+                    </span>
+                    <button onclick="closeWritingModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Tabs -->
+            <div class="flex gap-2 p-3 bg-white border-b border-slate-100 shrink-0">
+                <button id="tab-essay-1" onclick="switchWritingTab(1)" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all bg-purple-600 text-white shadow-sm cursor-pointer">
+                    I. Dream Job (1-8)
+                </button>
+                <button id="tab-essay-2" onclick="switchWritingTab(2)" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer">
+                    II. An accident (9-16)
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 bg-slate-50/70 flex-1">
+                <!-- Essay 1 Container -->
+                <div id="essay-1-content" class="space-y-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
+                        <div class="flex items-center justify-between mb-3 border-b border-purple-50 pb-2">
+                            <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">I. Guided composition</span>
+                            <h3 class="en-text font-extrabold text-base sm:text-lg text-purple-800">Complete the essay about ( Dream Job )</h3>
+                        </div>
+                        <p id="essay-1-text" class="en-text text-slate-700 leading-loose text-base sm:text-lg font-medium">
+                            <!-- Populated dynamically with interactive blanks -->
+                        </p>
+                    </div>
+                    <div id="essay-1-questions" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Essay 2 Container -->
+                <div id="essay-2-content" class="hidden space-y-4">
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-pink-100">
+                        <div class="flex items-center justify-between mb-3 border-b border-pink-50 pb-2">
+                            <span class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">II. Free composition</span>
+                            <h3 class="en-text font-extrabold text-base sm:text-lg text-pink-700">Complete the story about ( An accident )</h3>
+                        </div>
+                        <p id="essay-2-text" class="en-text text-slate-700 leading-loose text-base sm:text-lg font-medium">
+                            <!-- Populated dynamically with interactive blanks -->
+                        </p>
+                    </div>
+                    <div id="essay-2-questions" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <!-- Completion Banner inside Modal -->
+                <div id="writing-complete-banner" class="hidden rounded-2xl p-4 bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 text-center animate-pop">
+                    <div class="text-3xl mb-1">🎉⭐</div>
+                    <h4 class="font-extrabold text-emerald-800 text-lg">أحسنتِ! أتممتِ تحدي التعابير بالكامل</h4>
+                    <p id="writing-complete-stats" class="text-sm font-bold text-emerald-700 mt-1">تمت إضافة النقاط والنجوم إلى رصيدك!</p>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3 bg-white border-t border-slate-100 flex items-center justify-between shrink-0">
+                <button onclick="resetWritingChallenge()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs sm:text-sm transition-colors cursor-pointer flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>إعادة المحاولة</span>
+                </button>
+                <button onclick="closeWritingModal()" class="px-6 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors cursor-pointer">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA: 6 Units & 54 Questions (Strictly from PDF)
+        // ==========================================
+        const stagesData = [
+            {
+                id: 1,
+                unit: "Unit 1 - Big Changes",
+                arTitle: "التغيرات الكبيرة",
+                icon: "fa-earth-americas",
+                color: "from-violet-500 to-purple-600",
+                questions: [
+                    { type: "Grammar", q: "They ______ football every week.", options: ["play", "plays", "played", "playing"], answer: "play" },
+                    { type: "Grammar", q: "She ______ her house yesterday.", options: ["clean", "cleaned", "cleaning", "cleans"], answer: "cleaned" },
+                    { type: "Grammar", q: "Ali ______ early every morning.", options: ["wake up", "woke up", "woken up", "wakes up"], answer: "wakes up" },
+                    { type: "Grammar", q: "He doesn't ______ his teeth.", options: ["brush", "brushes", "brushed", "brushing"], answer: "brush" },
+                    { type: "Vocabulary", q: "Hotter summers are an effect of ______.", options: ["global warming", "diseases", "traffic"], answer: "global warming" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"hub\"?", options: ["center", "set up - start", "fast food"], answer: "center" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"establish\"?", options: ["set up - start", "center", "get better"], answer: "set up - start" },
+                    { type: "Odd Word", q: "Circle the odd word: email - google - traffic - online", options: ["email", "google", "traffic", "online"], answer: "traffic" },
+                    { type: "Odd Word", q: "Circle the odd word: vibrant - lazy - ambitious - thriving", options: ["vibrant", "lazy", "ambitious", "thriving"], answer: "lazy" }
+                ]
+            },
+            {
+                id: 2,
+                unit: "Unit 2 - Careers",
+                arTitle: "المهن والوظائف",
+                icon: "fa-briefcase",
+                color: "from-pink-500 to-rose-500",
+                questions: [
+                    { type: "Grammar", q: "This is the boy ______ had an accident.", options: ["who", "where", "which", "when"], answer: "who" },
+                    { type: "Grammar", q: "Ahmed has ______ three burgers.", options: ["eat", "eats", "eaten"], answer: "eaten" },
+                    { type: "Grammar", q: "He is good at ______ cars.", options: ["repair", "repairs", "repaired", "repairing"], answer: "repairing" },
+                    { type: "Grammar", q: "She is interested in ______ pasta.", options: ["cook", "cooks", "cooked", "cooking"], answer: "cooking" },
+                    { type: "Vocabulary", q: "Khaled has different ______. He is organized, reliable and hardworking.", options: ["qualities", "diseases", "appliances"], answer: "qualities" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"career\"?", options: ["job", "honesty", "hairpin"], answer: "job" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"integrity\"?", options: ["honesty", "job", "fight against"], answer: "honesty" },
+                    { type: "Odd Word", q: "Circle the odd word: confident - nurse - intelligent - organized", options: ["confident", "nurse", "intelligent", "organized"], answer: "nurse" },
+                    { type: "Odd Word", q: "Circle the odd word: journalist - interviewer - designer - honest", options: ["journalist", "interviewer", "designer", "honest"], answer: "honest" }
+                ]
+            },
+            {
+                id: 3,
+                unit: "Unit 3 - What Will Be, Will Be",
+                arTitle: "المستقبل",
+                icon: "fa-rocket",
+                color: "from-sky-400 to-blue-600",
+                questions: [
+                    { type: "Grammar", q: "They will ______ tomorrow.", options: ["arrive", "arrived", "arrives", "arriving"], answer: "arrive" },
+                    { type: "Grammar", q: "______ he travel to Dubai tomorrow?", options: ["Will", "Do", "Does", "Did"], answer: "Will" },
+                    { type: "Grammar", q: "My brother is going to ______ next month.", options: ["marry", "marries", "married", "marrying"], answer: "marry" },
+                    { type: "Grammar", q: "At this time tomorrow, he will be ______ along the road.", options: ["walk", "walks", "walked", "walking"], answer: "walking" },
+                    { type: "Vocabulary", q: "Soon all our kitchen ______ will be electric.", options: ["appliances", "shipwrecks", "qualities"], answer: "appliances" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"bobby pin\"?", options: ["hairpin", "to see an event", "fast food"], answer: "hairpin" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"to witness\"?", options: ["to see an event", "hairpin", "get better"], answer: "to see an event" },
+                    { type: "Odd Word", q: "Circle the odd word: microwave - cellphone - shipwrecks - TV", options: ["microwave", "cellphone", "shipwrecks", "TV"], answer: "shipwrecks" },
+                    { type: "Odd Word", q: "Circle the odd word: novel - characters - shard - events", options: ["novel", "characters", "shard", "events"], answer: "shard" }
+                ]
+            },
+            {
+                id: 4,
+                unit: "Unit 4 - The Art of Advertisement",
+                arTitle: "فن الإعلان",
+                icon: "fa-bullhorn",
+                color: "from-amber-400 to-orange-500",
+                questions: [
+                    { type: "Grammar", q: "I am ______ than my sister.", options: ["tall", "taller", "as tall", "tallest"], answer: "taller" },
+                    { type: "Grammar", q: "This coffee is ______ hot. I can't drink it.", options: ["enough", "not enough", "too", "many"], answer: "too" },
+                    { type: "Grammar", q: "Cotton is ______ in Egypt.", options: ["grow", "grows", "growing", "grown"], answer: "grown" },
+                    { type: "Grammar", q: "Gold is ______ than silver.", options: ["expensive", "more expensive", "the most expensive"], answer: "more expensive" },
+                    { type: "Vocabulary", q: "Please don't throw away plastic bottles. ______ them.", options: ["Recycle", "Crash", "Recover"], answer: "Recycle" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"inconceivable\"?", options: ["impossible to imagine", "to make money from", "center"], answer: "impossible to imagine" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"cash in\"?", options: ["to make money from", "impossible to imagine", "honesty"], answer: "to make money from" },
+                    { type: "Odd Word", q: "Circle the odd word: gravity - camera - telephone - electric iron", options: ["gravity", "camera", "telephone", "electric iron"], answer: "gravity" },
+                    { type: "Odd Word", q: "Circle the odd word: smell - look - taste - hand", options: ["smell", "look", "taste", "hand"], answer: "hand" }
+                ]
+            },
+            {
+                id: 5,
+                unit: "Unit 5 - Did You Hurt Yourself?",
+                arTitle: "هل أذيت نفسك؟",
+                icon: "fa-kit-medical",
+                color: "from-emerald-400 to-teal-600",
+                questions: [
+                    { type: "Grammar", q: "I saw ______ in the mirror.", options: ["me", "myself", "mine", "she"], answer: "myself" },
+                    { type: "Grammar", q: "He bought ______ a new tablet.", options: ["his", "him", "himself", "herself"], answer: "himself" },
+                    { type: "Grammar", q: "I went to the doctor ______ I was sick.", options: ["because", "so", "neither", "to"], answer: "because" },
+                    { type: "Grammar", q: "You ______ stop at a red light.", options: ["must", "mustn't", "should", "shouldn't"], answer: "must" },
+                    { type: "Vocabulary", q: "Sara ______ her finger while she was peeling potatoes.", options: ["play", "crashed", "cut"], answer: "cut" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"recover\"?", options: ["get better", "fight against", "hairpin"], answer: "get better" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"challenge\"?", options: ["fight against", "get better", "honesty"], answer: "fight against" },
+                    { type: "Odd Word", q: "Circle the odd word: ankle - eye - finger - itself", options: ["ankle", "eye", "finger", "itself"], answer: "itself" },
+                    { type: "Odd Word", q: "Circle the odd word: cut - next to - burn - break", options: ["cut", "next to", "burn", "break"], answer: "next to" }
+                ]
+            },
+            {
+                id: 6,
+                unit: "Unit 6 - Take My Advice",
+                arTitle: "خذ بنصيحتي",
+                icon: "fa-heart-pulse",
+                color: "from-fuchsia-500 to-purple-600",
+                questions: [
+                    { type: "Grammar", q: "How ______ cars in the gallery?", options: ["much", "more", "long", "many"], answer: "many" },
+                    { type: "Grammar", q: "You should ______ to lose weight.", options: ["try", "tries", "tried", "trying"], answer: "try" },
+                    { type: "Grammar", q: "______ you give me some advice to improve my English?", options: ["Could", "Ought to", "Might", "Had better"], answer: "Could" },
+                    { type: "Grammar", q: "How ______ money have you got?", options: ["many", "much", "long", "often"], answer: "much" },
+                    { type: "Vocabulary", q: "To keep their weight down, young people simply avoid ______.", options: ["junk food", "advice", "helmet"], answer: "junk food" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"junk food\"?", options: ["fast food", "being in good health", "center"], answer: "fast food" },
+                    { type: "Vocabulary", q: "Match: What is the meaning of \"Keeping fit\"?", options: ["being in good health", "fast food", "get better"], answer: "being in good health" },
+                    { type: "Odd Word", q: "Circle the odd word: sore throat - flu - happy - cough", options: ["sore throat", "flu", "happy", "cough"], answer: "happy" },
+                    { type: "Odd Word", q: "Circle the odd word: bored - glad - nervous - toothache", options: ["bored", "glad", "nervous", "toothache"], answer: "toothache" }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // APP STATE
+        // ==========================================
+        let studentName = "البطلة";
+        let unlockedStage = 1; // 1 to 6
+        let completedStages = {}; // { stageId: { score, stars } }
+        let totalPoints = 0;
+        let totalStars = 0;
+
+        // Current Quiz State
+        let currentStageObj = null;
+        let currentQIndex = 0;
+        let currentStageScore = 0;
+        let currentQFirstTry = true;
+
+        const praises = [
+            "رائعة ومتميزة! ✨",
+            "إجابة صحيحة! أحسنتِ يا بطلة 🌟",
+            "ممتازة! استمري بهذا التألق 💜",
+            "ذكية جداً! إجابة موفقة 🎯",
+            "برافو عليكِ! خطوة أقرب للنجاح 🚀"
+        ];
+
+        // ==========================================
+        // NAVIGATION & SCREENS
+        // ==========================================
+        function hideAllScreens() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('map-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('completion-screen').classList.add('hidden');
+        }
+
+        function startAdventure() {
+            const input = document.getElementById('student-name-input').value.trim();
+            if (input) studentName = input;
+            document.getElementById('nav-student-name').textContent = studentName;
+            document.getElementById('top-bar').classList.remove('hidden');
+            showMap();
+        }
+
+        function showMap() {
+            hideAllScreens();
+            document.getElementById('map-screen').classList.remove('hidden');
+            updateTopBar();
+            renderMap();
+        }
+
+        function updateTopBar() {
+            const completedCount = Object.keys(completedStages).length;
+            const pct = Math.round((completedCount / stagesData.length) * 100);
+            document.getElementById('nav-progress-text').textContent = `${completedCount} / 6 مراحل (${pct}%)`;
+            document.getElementById('nav-progress-bar').style.width = `${pct}%`;
+            document.getElementById('nav-points').textContent = totalPoints;
+            document.getElementById('nav-stars').textContent = totalStars;
+        }
+
+        function renderMap() {
+            const grid = document.getElementById('stages-grid');
+            grid.innerHTML = '';
+
+            stagesData.forEach((stage) => {
+                const isUnlocked = stage.id <= unlockedStage;
+                const completedData = completedStages[stage.id];
+                const isCompleted = Boolean(completedData);
+
+                const card = document.createElement('div');
+                card.className = `stage-card relative glass-card rounded-3xl p-6 flex flex-col justify-between ${
+                    isUnlocked ? 'unlocked cursor-pointer border-2 border-purple-100' : 'opacity-70 bg-slate-100/80 border border-slate-200 cursor-not-allowed'
+                }`;
+
+                if (isUnlocked) {
+                    card.onclick = () => startStage(stage.id);
+                }
+
+                // Stars HTML
+                let starsHtml = '';
+                for (let i = 1; i <= 3; i++) {
+                    if (isCompleted && i <= completedData.stars) {
+                        starsHtml += `<i class="fa-solid fa-star text-goldStar text-lg drop-shadow-sm"></i>`;
+                    } else {
+                        starsHtml += `<i class="fa-regular fa-star text-slate-300 text-lg"></i>`;
+                    }
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${isUnlocked ? stage.color : 'from-slate-400 to-slate-500'} text-white flex items-center justify-center text-xl shadow-md">
+                                <i class="fa-solid ${isUnlocked ? stage.icon : 'fa-lock'}"></i>
+                            </div>
+                            <span class="text-xs font-extrabold px-3 py-1 rounded-full ${isCompleted ? 'bg-emerald-100 text-emerald-700' : isUnlocked ? 'bg-purple-100 text-purple-700' : 'bg-slate-200 text-slate-600'}">
+                                ${isCompleted ? 'مكتملة ✓' : isUnlocked ? `المرحلة ${stage.id}` : 'مقفلة'}
+                            </span>
+                        </div>
+                        <h3 class="en-text text-lg font-extrabold text-slate-800 mb-1">${stage.unit}</h3>
+                        <p class="text-sm font-bold text-slate-500 mb-4">${stage.arTitle}</p>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <div class="flex items-center gap-1">${starsHtml}</div>
+                        <span class="text-xs font-bold ${isUnlocked ? 'text-softPurple' : 'text-slate-400'}">
+                            ${isCompleted ? `الدرجة: ${completedData.score}/9` : isUnlocked ? 'ابدئي الآن ←' : 'أكملي السابقة'}
+                        </span>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // QUIZ LOGIC
+        // ==========================================
+        function startStage(stageId) {
+            currentStageObj = stagesData.find(s => s.id === stageId);
+            currentQIndex = 0;
+            currentStageScore = 0;
+
+            hideAllScreens();
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('quiz-stage-title').textContent = currentStageObj.unit;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = currentStageObj.questions[currentQIndex];
+            currentQFirstTry = true;
+
+            document.getElementById('quiz-q-counter').textContent = `سؤال ${currentQIndex + 1} من ${currentStageObj.questions.length}`;
+            const pct = ((currentQIndex) / currentStageObj.questions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            // Category styling
+            const badge = document.getElementById('quiz-type-badge');
+            const label = document.getElementById('q-category-label');
+            badge.textContent = q.type;
+            label.textContent = q.type + " Challenge";
+
+            if (q.type === "Grammar") {
+                badge.className = "bg-purple-100 text-purple-700 px-3 py-1.5 rounded-xl text-xs font-extrabold";
+                label.className = "inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-100 text-purple-700 mb-3 en-text";
+            } else if (q.type === "Vocabulary") {
+                badge.className = "bg-sky-100 text-sky-700 px-3 py-1.5 rounded-xl text-xs font-extrabold";
+                label.className = "inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-sky-700 mb-3 en-text";
+            } else {
+                badge.className = "bg-pink-100 text-pink-700 px-3 py-1.5 rounded-xl text-xs font-extrabold";
+                label.className = "inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-pink-100 text-pink-700 mb-3 en-text";
+            }
+
+            document.getElementById('q-text').textContent = q.q;
+
+            // Hide feedback & buttons
+            const fb = document.getElementById('feedback-box');
+            fb.classList.add('hidden');
+            document.getElementById('retry-btn').classList.add('hidden');
+            document.getElementById('next-q-btn').classList.add('hidden');
+
+            // Render options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn en-text w-full p-4 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-700 text-base shadow-sm flex items-center justify-between cursor-pointer";
+                btn.innerHTML = `<span>${opt}</span><i class="fa-regular fa-circle text-slate-300 text-lg"></i>`;
+                btn.onclick = () => checkAnswer(opt, btn, q.answer);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, btnEl, correct) {
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(b => b.disabled = true);
+
+            const fb = document.getElementById('feedback-box');
+            const fbIcon = document.getElementById('feedback-icon');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbMsg = document.getElementById('feedback-message');
+            const nextBtn = document.getElementById('next-q-btn');
+            const retryBtn = document.getElementById('retry-btn');
+
+            fb.classList.remove('hidden');
+
+            if (selected === correct) {
+                btnEl.className = "en-text w-full p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-extrabold text-emerald-800 text-base shadow-sm flex items-center justify-between";
+                btnEl.querySelector('i').className = "fa-solid fa-circle-check text-emerald-500 text-xl";
+
+                fb.className = "rounded-2xl p-4 mb-4 bg-emerald-50 border border-emerald-200 text-emerald-800 animate-pop";
+                fbIcon.innerHTML = `<i class="fa-solid fa-face-smile-beam text-emerald-500"></i>`;
+                fbTitle.textContent = praises[Math.floor(Math.random() * praises.length)];
+                fbMsg.textContent = currentQFirstTry ? "تمت إضافة +10 نقاط إلى رصيدك!" : "أحسنتِ في المحاولة الثانية!";
+
+                if (currentQFirstTry) {
+                    currentStageScore++;
+                }
+
+                nextBtn.classList.remove('hidden');
+                retryBtn.classList.add('hidden');
+            } else {
+                btnEl.className = "en-text w-full p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-extrabold text-rose-800 text-base shadow-sm flex items-center justify-between animate-shake";
+                btnEl.querySelector('i').className = "fa-solid fa-circle-xmark text-rose-500 text-xl";
+
+                // Highlight the correct answer
+                buttons.forEach(b => {
+                    if (b.querySelector('span').textContent === correct) {
+                        b.className = "en-text w-full p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 font-bold text-emerald-800 text-base flex items-center justify-between";
+                        b.querySelector('i').className = "fa-solid fa-check text-emerald-500 text-lg";
+                    }
+                });
+
+                fb.className = "rounded-2xl p-4 mb-4 bg-rose-50 border border-rose-200 text-rose-800 animate-pop";
+                fbIcon.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-500"></i>`;
+                fbTitle.textContent = "لا بأس، حاولي التركيز أكثر!";
+                fbMsg.innerHTML = `الإجابة الصحيحة هي: <strong class="en-text underline">${correct}</strong>`;
+
+                currentQFirstTry = false;
+                retryBtn.classList.remove('hidden');
+                nextBtn.classList.remove('hidden');
+            }
+
+            // Update Next Button text if last question
+            const isLast = currentQIndex === currentStageObj.questions.length - 1;
+            document.getElementById('next-q-text').textContent = isLast ? "إنهاء المرحلة" : "السؤال التالي";
+        }
+
+        function retryQuestion() {
+            const buttons = document.querySelectorAll('#options-container button');
+            buttons.forEach(b => {
+                b.disabled = false;
+                b.className = "option-btn en-text w-full p-4 rounded-2xl border-2 border-slate-200 bg-white font-bold text-slate-700 text-base shadow-sm flex items-center justify-between cursor-pointer";
+                b.querySelector('i').className = "fa-regular fa-circle text-slate-300 text-lg";
+            });
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('retry-btn').classList.add('hidden');
+            document.getElementById('next-q-btn').classList.add('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < currentStageObj.questions.length - 1) {
+                currentQIndex++;
+                loadQuestion();
+            } else {
+                finishStage();
+            }
+        }
+
+        function finishStage() {
+            const totalQ = currentStageObj.questions.length;
+            const ratio = currentStageScore / totalQ;
+            let earnedStars = 1;
+            if (ratio >= 0.85) earnedStars = 3;
+            else if (ratio >= 0.55) earnedStars = 2;
+
+            // Only update totals if first time or better score
+            const prev = completedStages[currentStageObj.id];
+            if (!prev) {
+                completedStages[currentStageObj.id] = { score: currentStageScore, stars: earnedStars };
+                totalPoints += currentStageScore * 10;
+                totalStars += earnedStars;
+            } else if (currentStageScore > prev.score) {
+                totalPoints += (currentStageScore - prev.score) * 10;
+                totalStars += Math.max(0, earnedStars - prev.stars);
+                completedStages[currentStageObj.id] = {
+                    score: currentStageScore,
+                    stars: Math.max(prev.stars, earnedStars)
+                };
+            }
+
+            // Unlock next stage automatically
+            if (currentStageObj.id === unlockedStage && unlockedStage < stagesData.length) {
+                unlockedStage++;
+            }
+
+            updateTopBar();
+            fireConfetti();
+
+            // Show Stage Complete Modal
+            document.getElementById('sc-stage-name').textContent = `أتممتِ ${currentStageObj.unit} بنجاح`;
+            document.getElementById('sc-score').textContent = `${currentStageScore} / ${totalQ}`;
+            document.getElementById('sc-stars').innerHTML = `<i class="fa-solid fa-star"></i> +${earnedStars}`;
+            
+            const unlockMsg = document.getElementById('sc-unlock-msg');
+            if (currentStageObj.id === 6) {
+                unlockMsg.innerHTML = `<i class="fa-solid fa-crown ml-1"></i>أنهيتِ جميع المراحل! شاهدي نتيجتك النهائية.`;
+            } else {
+                unlockMsg.innerHTML = `<i class="fa-solid fa-lock-open ml-1"></i>تم فتح المرحلة ${currentStageObj.id + 1} تلقائياً!`;
+            }
+
+            document.getElementById('stage-complete-modal').classList.remove('hidden');
+        }
+
+        function closeStageCompleteModal() {
+            document.getElementById('stage-complete-modal').classList.add('hidden');
+            if (Object.keys(completedStages).length === stagesData.length) {
+                showCompletionScreen();
+            } else {
+                showMap();
+            }
+        }
+
+        // ==========================================
+        // COMPLETION SCREEN
+        // ==========================================
+        function showCompletionScreen() {
+            hideAllScreens();
+            document.getElementById('completion-screen').classList.remove('hidden');
+
+            let totalCorrect = 0;
+            Object.values(completedStages).forEach(s => totalCorrect += s.score);
+            const totalQuestions = 54;
+            const pct = Math.round((totalCorrect / totalQuestions) * 100);
+
+            let badgeText = "جيد جداً";
+            if (pct >= 90) badgeText = "ممتاز ⭐";
+            else if (pct >= 75) badgeText = "رائع 🌟";
+
+            document.getElementById('final-student-name').textContent = studentName;
+            document.getElementById('final-badge').textContent = badgeText;
+            document.getElementById('final-score').textContent = `${totalCorrect} / ${totalQuestions}`;
+            document.getElementById('final-points').textContent = totalPoints;
+            document.getElementById('final-stars').textContent = `${totalStars} / 18`;
+
+            fireConfetti(true);
+        }
+
+        function restartAdventure() {
+            unlockedStage = 1;
+            completedStages = {};
+            totalPoints = 0;
+            totalStars = 0;
+            showMap();
+        }
+
+        // ==========================================
+        // WRITING MODAL & EFFECTS
+        // ==========================================
+        // WRITING MODAL (INTERACTIVE) & EFFECTS
+        // ==========================================
+        const writingQuestions = {
+            1: [
+                { num: 1, options: ["A. Country", "B. Plan", "C. Dream"], answer: "Dream" },
+                { num: 2, options: ["A. Artist", "B. Teacher", "C. Doctor"], answer: "Teacher" },
+                { num: 3, options: ["A. But", "B. Because", "C. Although"], answer: "Because" },
+                { num: 4, options: ["A. Student", "B. Job", "C. Food"], answer: "Job" },
+                { num: 5, options: ["A. Keep", "B. Take", "C. Pass"], answer: "Pass" },
+                { num: 6, options: ["A. Watch", "B. Play", "C. Educate"], answer: "Educate" },
+                { num: 7, options: ["A. Travel", "B. Study", "C. Sleep"], answer: "Study" },
+                { num: 8, options: ["A. True", "B. fake", "C. wrong"], answer: "True" }
+            ],
+            2: [
+                { num: 9, options: ["A. cooking", "B. sleeping", "C. reading"], answer: "reading" },
+                { num: 10, options: ["A. noise", "B. song", "C. laugh"], answer: "noise" },
+                { num: 11, options: ["A. students", "B. cars", "C. bicycles"], answer: "cars" },
+                { num: 12, options: ["A. because", "B. although", "C. so"], answer: "because" },
+                { num: 13, options: ["A. scared", "B. excited", "C. happy"], answer: "scared" },
+                { num: 14, options: ["A. happened", "B. stopped", "C. started"], answer: "happened" },
+                { num: 15, options: ["A. Suddenly", "B. Sadly", "C. Luckily"], answer: "Luckily" },
+                { num: 16, options: ["A. safe", "B. dangerous", "C. boring"], answer: "dangerous" }
+            ]
+        };
+
+        let writingAnswers = {}; // { num: { selectedWord, isCorrect } }
+        let writingRewardClaimed = false;
+
+        function buildBlankSpan(num) {
+            const state = writingAnswers[num];
+            if (!state) {
+                return `<span id="blank-${num}" class="inline-block min-w-[68px] text-center px-2 py-0.5 mx-1 rounded-lg bg-slate-100 border-b-2 border-purple-400 text-purple-700 font-bold text-sm">(${num}) ___</span>`;
+            }
+            if (state.isCorrect) {
+                return `<span id="blank-${num}" class="inline-block px-2.5 py-0.5 mx-1 rounded-lg bg-emerald-100 border-b-2 border-emerald-500 text-emerald-800 font-extrabold text-sm">${state.selectedWord} ✓</span>`;
+            }
+            return `<span id="blank-${num}" class="inline-block px-2.5 py-0.5 mx-1 rounded-lg bg-rose-100 border-b-2 border-rose-500 text-rose-700 font-extrabold text-sm line-through">${state.selectedWord}</span>`;
+        }
+
+        function renderWritingEssays() {
+            // Essay 1 Text
+            document.getElementById('essay-1-text').innerHTML =
+                `Everyone has a ${buildBlankSpan(1)}, and my dream is to be a ${buildBlankSpan(2)} in the future ${buildBlankSpan(3)} I think it's the greatest ${buildBlankSpan(4)} in the world. Teachers ${buildBlankSpan(5)} knowledge and moral values to their students. Besides, they ${buildBlankSpan(6)} students on how to be good people. It's not easy to become a good teacher. Therefore, I must ${buildBlankSpan(7)} hard now to make my dream come ${buildBlankSpan(8)}.`;
+
+            // Essay 2 Text
+            document.getElementById('essay-2-text').innerHTML =
+                `Last night, I was at home ${buildBlankSpan(9)} a book. By 9 P.M., I heard a loud ${buildBlankSpan(10)} outside, so I looked out the window. I saw that two ${buildBlankSpan(11)} had crashed in the street ${buildBlankSpan(12)} they were driving over 100 km/h. Although I felt ${buildBlankSpan(13)} I went outside. The police arrived 10 minutes later and asked the drivers what had ${buildBlankSpan(14)} They carefully checked the cars and made sure everyone was safe ${buildBlankSpan(15)} no one was injured, so everyone was relieved. I learned that driving fast is very ${buildBlankSpan(16)}.`;
+
+            renderWritingQuestionCards(1, 'essay-1-questions');
+            renderWritingQuestionCards(2, 'essay-2-questions');
+            updateWritingScoreBadge();
+        }
+
+        function renderWritingQuestionCards(essayNum, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            writingQuestions[essayNum].forEach(q => {
+                const state = writingAnswers[q.num];
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex flex-col gap-2";
+
+                let btnsHtml = q.options.map(opt => {
+                    const cleanWord = opt.replace(/^[A-C]\.\s*/, '');
+                    let cls = "en-text text-xs sm:text-sm font-bold px-2.5 py-2 rounded-xl border transition-all cursor-pointer ";
+                    if (state && state.selectedWord === cleanWord) {
+                        cls += state.isCorrect
+                            ? "bg-emerald-100 border-emerald-500 text-emerald-800"
+                            : "bg-rose-100 border-rose-500 text-rose-800";
+                    } else {
+                        cls += "bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-400 hover:bg-purple-50";
+                    }
+                    return `<button onclick="selectWritingAnswer(${q.num}, '${cleanWord}', '${q.answer}')" class="${cls}">${opt}</button>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full">(${q.num})</span>
+                        ${state ? (state.isCorrect ? '<span class="text-xs font-bold text-emerald-600"><i class="fa-solid fa-circle-check"></i> صحيح</span>' : '<span class="text-xs font-bold text-rose-600"><i class="fa-solid fa-circle-xmark"></i> حاولي مجدداً</span>') : ''}
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">${btnsHtml}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectWritingAnswer(num, selectedWord, correctWord) {
+            const isCorrect = selectedWord === correctWord;
+            writingAnswers[num] = { selectedWord, isCorrect };
+            renderWritingEssays();
+
+            // Check if all 16 are answered correctly
+            const correctCount = Object.values(writingAnswers).filter(a => a.isCorrect).length;
+            if (correctCount === 16) {
+                const banner = document.getElementById('writing-complete-banner');
+                banner.classList.remove('hidden');
+                if (!writingRewardClaimed) {
+                    writingRewardClaimed = true;
+                    totalPoints += 50;
+                    totalStars += 2;
+                    updateTopBar();
+                    fireConfetti(true);
+                }
+            }
+        }
+
+        function updateWritingScoreBadge() {
+            const correctCount = Object.values(writingAnswers).filter(a => a.isCorrect).length;
+            document.getElementById('writing-score-badge').textContent = `${correctCount} / 16`;
+        }
+
+        function switchWritingTab(tabNum) {
+            const e1 = document.getElementById('essay-1-content');
+            const e2 = document.getElementById('essay-2-content');
+            const t1 = document.getElementById('tab-essay-1');
+            const t2 = document.getElementById('tab-essay-2');
+
+            if (tabNum === 1) {
+                e1.classList.remove('hidden');
+                e2.classList.add('hidden');
+                t1.className = "flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all bg-purple-600 text-white shadow-sm cursor-pointer";
+                t2.className = "flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer";
+            } else {
+                e1.classList.add('hidden');
+                e2.classList.remove('hidden');
+                t2.className = "flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all bg-pink-600 text-white shadow-sm cursor-pointer";
+                t1.className = "flex-1 py-2 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer";
+            }
+        }
+
+        function resetWritingChallenge() {
+            writingAnswers = {};
+            document.getElementById('writing-complete-banner').classList.add('hidden');
+            renderWritingEssays();
+        }
+
+        function openWritingModal() {
+            renderWritingEssays();
+            document.getElementById('writing-modal').classList.remove('hidden');
+        }
+        function closeWritingModal() {
+            document.getElementById('writing-modal').classList.add('hidden');
+        }
+
+        function fireConfetti(isBig = false) {
+            if (typeof confetti !== 'function') return;
+            confetti({
+                particleCount: isBig ? 150 : 75,
+                spread: isBig ? 90 : 60,
+                origin: { y: 0.6 },
+                colors: ['#8B5CF6', '#F472B6', '#38BDF8', '#FBBF24']
+            });
+        }
+    </script>
+</body>
+</html>
